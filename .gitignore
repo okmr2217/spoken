@@ -18,3 +18,6 @@ signing.properties
 
 # OS
 .DS_Store
+
+# 個人用の作業ファイル(録音、用語リスト、APIキー、試験の生の結果)
+local/

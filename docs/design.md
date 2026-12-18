@@ -34,6 +34,8 @@
 | 項目 | 決定 |
 | --- | --- |
 | 名前 | Spoken |
+| ライセンス | MIT |
+| パッケージ名 | `dev.paritto.spoken` |
 | リポジトリ | 新しく作る（`spoken`）。**公開リポジトリのOSS**にし、GitHubのリリースでAPKを配布する。`voice-copy` は消さずに置く |
 | 今のPWA（声コピ） | 残さない。Spokenが代わりになった時点（[10.3](#103-作る順番)の段階6）で、`voice.paritto.dev` の配信を止める |
 | 作り方 | Kotlin + Jetpack ComposeのAndroidネイティブアプリ |
@@ -57,9 +59,7 @@
 
 | # | 決めること | 推奨 |
 | --- | --- | --- |
-| Q1 | パッケージ名（インストール後は変えられない） | `dev.paritto.spoken` |
-| Q2 | テキスト選択メニューの項目名 | 「整える」 |
-| Q3 | ライセンス | MIT（短く、制約が少ない）。特許の条項が欲しければApache-2.0 |
+| Q2 | テキスト選択メニューの項目名（英語で決める） | 候補: Polish / Tidy up / Refine / Clean up。推奨はPolish（短く、文章を磨く意味で広く使われている） |
 | Q4 | Gemini APIの料金枠 | 有料枠。無料枠のデータは製品改善に使われる [S4] |
 | Q5 | 整形を待つ時間の上限 | 15秒。過ぎたら未整形の文をコピーする |
 | Q6 | 音声を残す量 | 最新20件か7日分の、多いほう |
@@ -333,7 +333,7 @@ sequenceDiagram
     participant Other as ほかのアプリ
     participant Dlg as 整形の小窓
     participant LLM as OpenRouter
-    U->>Other: 文字を選び、メニューの「整える」
+    U->>Other: 文字を選び、メニューの項目(Q2)
     Other->>Dlg: 選んだ文字を渡して開く
     Dlg->>LLM: プロンプト(テキスト用の冒頭) + 用語リスト + 選んだ文字
     LLM-->>Dlg: 整形済みの文
@@ -463,7 +463,7 @@ devboxで開発する。GUIのあるPCとAndroid Studioは使わない。
 | 項目 | 方針 |
 | --- | --- |
 | リポジトリ | GitHubの公開リポジトリ `spoken` |
-| ライセンス | Q3で決める。推奨はMIT |
+| ライセンス | MIT |
 | 秘密情報 | APIキー、署名鍵（keystore）、そのパスワードはリポジトリに入れない。`.gitignore` に最初から入れる |
 | リリース | 段階2（日常で使える最初の版）から、署名したAPKをGitHubのリリースに添付する。タグは `v0.1.0` のような形にし、`versionName` と合わせる |
 | リリースの作り方 | 最初はdevboxでビルドして、`gh release create` で手動で公開する。署名鍵がdevboxの外に出ない。手順が安定したら、GitHub Actions（署名鍵はリポジトリのSecretsに置く）での自動化を考える |
