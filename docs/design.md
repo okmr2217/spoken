@@ -2,7 +2,7 @@
 
 話した内容をリアルタイムに表示し、止めたらAIで整形して自動でコピーするAndroidアプリ「Spoken」の設計。ほかのアプリで選んだテキストを整形する機能も持つ。声コピ（PWA）の後継。
 
-- 状態: 設計のみ。実装はまだしていない
+- 状態: 段階1（空のアプリのビルドと、Galaxy S26への導入）まで済み。機能の実装はまだ。Xiaomi Pad 7は未確認
 - 更新日: 2026-12-18
 - 検討の経緯と比べた案は、最後の[採らなかった案](#12-採らなかった案)に短くまとめた
 
@@ -70,8 +70,14 @@
 確認待ち:
 
 - テキスト選択メニューが、普段使うアプリ（Chrome、Gmail、LINEなど）に出るか
-- Tailscale越しのadbが動くか
-- 2台のAndroidのバージョンを調べる
+- Xiaomi Pad 7で、Tailscale越しのadbでアプリを入れて起動できるか（端末が手元になく、段階1では未確認）
+- Xiaomi Pad 7のAndroidのバージョン
+
+段階1で確かめたこと（2026-12-18、Galaxy S26）:
+
+- TailscaleのIPアドレスで `adb pair` と `adb connect` が動き、空のアプリを入れて起動できた（[10.2](#102-実機への入れ方)）
+- Galaxy S26（SM-S942C）は、Android 17（APIレベル37）、One UI 9.0
+- 同じ鍵で署名した `release` と `debug` は、互いに上書きで更新できた
 
 段階0で確かめたこと（[段階0の結果](stage0-results.md)）:
 
@@ -425,13 +431,21 @@ sequenceDiagram
 
 devboxで開発する。GUIのあるPCとAndroid Studioは使わない。
 
-- devboxの状態（2026-12-18時点）:
-  - 画面のないUbuntu 26.04。12コア、メモリ15GB
-  - JDK、Android SDK、adbは入っていない
-  - Tailscaleに `galaxy-s26` と `xiaomi-pad-7` が参加している
+- devboxは、画面のないUbuntu 26.04。12コア、メモリ15GB。Tailscaleに `galaxy-s26` と `xiaomi-pad-7` が参加している。
 - Android Studioがなくても、Gradle wrapper（`./gradlew assembleDebug`）でビルドと署名ができる [S18]。
-- SDKはcmdline-toolsで入れる。`sdkmanager` は非推奨で、後継はAndroid CLIの `android sdk` コマンド [S19]。
-- 入れるもの: JDK、cmdline-tools、`platform-tools`（adb）、`platforms;android-XX`、`build-tools`。合わせて数GBの見込み（推測）。
+- 段階1で、次のものをホームディレクトリに用意した。sudoは使っていない。
+
+| 用意したもの | バージョン | 場所 |
+| --- | --- | --- |
+| JDK（Eclipse Temurin） | 21 | `~/.local/opt/jdk-21` |
+| Android CLI | 1.1 | `~/.android/bin/android-cli` |
+| Android SDK | `cmdline-tools/latest`、`platform-tools`、`platforms/android-37.2`、`build-tools/37.0.0` | `~/Android/Sdk` |
+
+- SDKのパッケージは、Android CLIの `android sdk install` で入れる。`sdkmanager` は非推奨 [S19]。
+- Android CLIは使用状況のデータを集める。止めるには `--no-metrics` を付ける [S24]。
+- AGPは既定のBuild Tools（36.0.0）を、ビルドのときに自分で入れる。
+- アプリの設定: `minSdk` 34（Android 14）、`targetSdk` 37、`compileSdk` 37.2。今のComposeは37.1以上を求める。`minSdk` を34にしたのは、タイルから画面を開く方法がAndroid 14で変わり、それより前への対応を省けるため（[7.1](#71-タイルから話し始めるまで)）。
+- ビルドの手順は [README](../README.md#ビルド) にある。
 - Claude Codeが、ビルド、インストール、ログの確認まで回す。
 - GUIがないので、Composeのプレビュー（画面の見た目を、エディタの横で確かめる機能）とGUIのデバッガは使えない。行き詰まったときだけ、ノートPCにAndroid Studioを入れる。
 
@@ -439,9 +453,12 @@ devboxで開発する。GUIのあるPCとAndroid Studioは使わない。
 
 - 端末の「開発者向けオプション」で、ワイヤレスデバッグを有効にする（Android 11以降）[S20]。端末のTailscaleはつないだままにする。
 - 初回は、端末に表示されるIPアドレス、ポート、ペアリングコードを使って、devboxから `adb pair` する。そのあと `adb connect` でつなぐ。
-  - 公式は「同じWi-Fi」を前提にしている [S20]。TailscaleのIP（100.x.x.x）で動くかは、段階1で確かめる。
-  - 動かなければ、APKを端末でダウンロードして手で入れる。この場合は、アプリの中にログ画面を作る。
-- 自分の署名鍵を最初に作り、いつも同じ鍵で署名する。鍵が変わると上書きでインストールできず、データが消える（推測）。
+  - 公式は「同じWi-Fi」を前提にしている [S20]。Galaxy S26では、TailscaleのIP（100.x.x.x）でも動いた。
+  - ポートは2つある。「ワイヤレスデバッグ」の画面のポートは `adb connect` 用、「ペア設定コード」の画面のポートは `adb pair` 用。
+  - コードは、ペア設定の画面を開き直すと変わる。`adb pair` が終わるまで、画面を開いたままにする。ポートかコードが違うと `protocol fault` で失敗する。
+  - Xiaomi Pad 7で動かなければ、APKを端末でダウンロードして手で入れる。この場合は、アプリの中にログ画面を作る。
+- 自分の署名鍵で、`debug` も `release` もいつも署名する。鍵が変わると上書きでインストールできず、データが消える（推測）。
+  - 鍵とパスワードは `~/.config/spoken/` に置き、`app/build.gradle.kts` が読み込む。リポジトリには入れない。
 - Xiaomiは、一部の操作に「USBデバッグ（セキュリティ設定）」の許可が要る [S12]。
 - Kotlinの学習: [Android Basics with Compose](https://developer.android.com/courses/android-basics-compose/course) の最初の数単元で、文法とComposeを押さえる。
   - TypeScriptとの主な違い: `val`/`var`、null許容型 `String?`、`data class`、コルーチン（`suspend` / `launch`）。
@@ -549,3 +566,4 @@ devboxで開発する。GUIのあるPCとAndroid Studioは使わない。
 | S21 | Don't kill my app: Samsung（コミュニティ情報） | https://dontkillmyapp.com/samsung |
 | S22 | Don't kill my app: Xiaomi（コミュニティ情報。HyperOSは対象外） | https://dontkillmyapp.com/xiaomi |
 | S23 | Android: SpeechRecognizer リファレンス | https://developer.android.com/reference/android/speech/SpeechRecognizer |
+| S24 | Android CLI | https://developer.android.com/tools/agents/android-cli |
