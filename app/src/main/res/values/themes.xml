@@ -4,4 +4,11 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
     </style>
+
+    <!-- 小窓用。背景を透明にして、暗い幕は Compose 側で描く -->
+    <style name="Theme.Spoken.Polish" parent="Theme.Spoken">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 </resources>
