@@ -65,6 +65,6 @@ class PolishActivity : ComponentActivity() {
 
     private fun openSettings() {
         // この小窓は元のアプリのタスクにいるので、設定は自分のタスクで開き、小窓は残す
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
