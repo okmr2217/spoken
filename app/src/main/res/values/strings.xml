@@ -1,4 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Spoken</string>
+    <string name="process_text_label" translatable="false">Spoken: Polish</string>
+
+    <!-- 設定画面 -->
+    <string name="settings_title">設定</string>
+    <string name="section_openrouter_key">OpenRouter の API キー</string>
+    <string name="key_state_not_set">状態: 未設定</string>
+    <string name="key_state_saved">状態: 保存済み</string>
+    <string name="key_state_unreadable">状態: 保存したキーを読み出せません。もう一度入れ直してください。</string>
+    <string name="key_state_loading">状態: 確認中…</string>
+    <string name="key_input_label">API キー</string>
+    <string name="key_help">キーは端末の中で暗号化して保存します。OpenRouter 以外には送りません。</string>
+    <string name="key_save">キーを保存</string>
+    <string name="key_delete">キーを削除</string>
+    <string name="key_delete_title">キーを削除しますか？</string>
+    <string name="key_delete_message">保存したキーを端末から消します。もう一度使うには、キーを入れ直してください。</string>
+    <string name="key_delete_confirm">削除する</string>
+    <string name="cancel">キャンセル</string>
+
+    <string name="section_polish">整形の設定</string>
+    <string name="model_label">モデル名</string>
+    <string name="model_help">OpenRouter のモデル名です。空にすると既定の名前に戻ります。</string>
+    <string name="prompt_label">プロンプト</string>
+    <string name="prompt_help">{{冒頭}} と {{用語リスト}} は、アプリが差し込みます。消さずに残してください。</string>
+    <string name="prompt_reset">既定に戻す</string>
+    <string name="glossary_label">用語リスト</string>
+    <string name="glossary_help">1行に1つ、「TMAX → tmux」の形で書きます。# で始まる行は無視します。</string>
+    <string name="settings_save">保存</string>
+
+    <string name="notice_key_saved">キーを保存しました。</string>
+    <string name="notice_key_deleted">キーを削除しました。</string>
+    <string name="notice_settings_saved">保存しました。</string>
+    <string name="notice_key_save_failed">キーを保存できませんでした。もう一度試してください。</string>
+    <string name="notice_key_delete_failed">キーを削除できませんでした。もう一度試してください。</string>
+    <string name="notice_settings_save_failed">保存できませんでした。もう一度試してください。</string>
+
+    <!-- 整形の小窓 -->
+    <string name="polish_loading">整形しています…</string>
+    <string name="polish_replace">置き換える</string>
+    <string name="polish_copy">コピー</string>
+    <string name="polish_close">閉じる</string>
+    <string name="polish_retry">もう一度</string>
+    <string name="polish_open_settings">設定を開く</string>
+
+    <string name="error_missing_key">OpenRouter の API キーが設定されていません。設定を開いて、キーを保存してください。</string>
+    <string name="error_key_unreadable">保存したキーを読み出せませんでした。設定を開いて、キーを入れ直してください。</string>
+    <string name="error_invalid_key">API キーが使えません。設定を開いて、キーを確かめて入れ直してください。</string>
+    <string name="error_insufficient_credit">OpenRouter の残高か、キーの金額の上限が足りません。OpenRouter の画面で確かめてください。</string>
+    <string name="error_forbidden">OpenRouter に断られました。文の内容が審査に引っかかったか、キーの権限が足りない可能性があります。</string>
+    <string name="error_rate_limited">混み合っているか、回数の制限に達しています。少し待ってから「もう一度」を押してください。</string>
+    <string name="error_provider_unavailable">モデルの提供元で障害が起きています。少し待ってから「もう一度」を押してください。</string>
+    <string name="error_timeout">時間内に終わりませんでした。通信の状態を確かめて、「もう一度」を押してください。</string>
+    <string name="error_network">通信できませんでした。ネットワークにつながっているか確かめて、「もう一度」を押してください。</string>
+    <string name="error_truncated">結果が途中で切れたため、使いません。文が長すぎるかもしれません。短く分けてもう一度試してください。</string>
+    <string name="error_empty_result">結果が空でした。「もう一度」を押してください。続くときは、選んだ文を確かめてください。</string>
+    <string name="error_bad_response">応答を読み取れませんでした。Wi-Fi のログイン画面が出ていないか確かめて、「もう一度」を押してください。</string>
+    <string name="error_other">OpenRouter からエラーが返りました。</string>
+    <string name="error_other_with_code">OpenRouter からエラーが返りました（コード %1$d）。</string>
+    <string name="error_other_hint">モデル名が正しいか、設定で確かめてください。</string>
 </resources>
