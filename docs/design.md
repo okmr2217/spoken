@@ -65,7 +65,7 @@
 | # | 決めること | 推奨 |
 | --- | --- | --- |
 | Q5 | 整形を待つ時間の上限 | 15秒。過ぎたら未整形の文をコピーする（テキスト選択ではエラーを出す）。段階2は15秒で実装した。使ってみて見直す |
-| Q6 | 音声を残す量 | 最新20件か7日分の、多いほう |
+| Q6 | 音声を残す量 | 最新20件か7日分の、多いほう。段階3はこの量で実装した。使ってみて見直す |
 | Q8 | プロンプトの調整（[6.4](#64-後で試す調整)） | 最初はハンディ版のまま使い、実際の出力を見て調整する |
 
 確認待ち:
@@ -73,6 +73,15 @@
 - Gmailで、テキスト選択メニューに項目が出ない理由（受信したメールの本文と下書きのどちらで試したかも未確認）
 - Xiaomi Pad 7で、Tailscale越しのadbでアプリを入れて起動できるか（端末が手元になく、段階1では未確認）
 - Xiaomi Pad 7のAndroidのバージョン
+
+段階3で確かめたこと（2026-12-19、Galaxy S26）:
+
+- 画面を消しても録音が続いた。ロックしたまま94秒、続けて252秒消していた1回の録音で、音声は368.0秒、実際の時間は368.1秒だった
+- この録音をアプリの中で再生し、途切れずに聞こえた（ユーザーが耳で確認）
+- ほかのアプリ（設定アプリ）を見ているときと、ロック画面の両方で、通知の「停止」から止められた。通知は最初たたまれていて、広げないとボタンが見えないことがあった
+- 音声は、100ミリ秒ごとにファイルへ追記される。録音中に約12〜16秒おきに見たファイルの長さは、実際の時間と0.3秒以内でそろっていた
+- アプリのログに出たのは、長さと終わり方だけだった。端末のバックアップは「許可されていない」と拒否された。機種変更の転送は試していない
+- 上の録音には周りの音が入っていた。**60秒の完全な沈黙は、実機では未確認**。録音の処理は音量を見ないので、無音を理由に止まることはない
 
 段階2で確かめたこと（2026-12-19、Galaxy S26）:
 
@@ -316,7 +325,7 @@ sequenceDiagram
 
 ### 7.1 タイルから話し始めるまで
 
-Android 14以降は、タイルから画面を開くとき `startActivityAndCollapse(PendingIntent)` を使う [S6]。マイクを使うフォアグラウンドサービスは、画面が見えている間に開始しなければならない。バックグラウンドから開始すると例外になる [S7][S8]。そこで、タイルで録音画面を開き、その画面から録音サービスを開始する。
+Android 14以降は、タイルから画面を開くとき `startActivityAndCollapse(PendingIntent)` を使う [S6]。マイクを使うフォアグラウンドサービスは、画面が見えている間に開始しなければならない。バックグラウンドから開始すると例外（`SecurityException`）になる [S7][S8]。そこで、タイルで録音画面を開き、その画面から録音サービスを開始する。
 
 ```mermaid
 sequenceDiagram
@@ -340,7 +349,10 @@ sequenceDiagram
 - **すぐ話せるように**: 録音は接続を待たずに始める。つながるまでの音声も貯めておき、つながったら送る。
 - **止め方**: 録音画面のボタンか、通知の「停止」ボタン。別のアプリを見ていても、画面を消していても止められる。
 - **ロック中**: タイルからロックの解除を求める（`unlockAndRun()` [S5]）。
-- **初回のみ**: マイクと通知の許可を求める。
+- **初回のみ**: マイクと通知の許可を求める。通知を断られても録音はできるが、通知からは止められない [S29]。マイクを2回断られると、システムは許可の画面を出さなくなるので [S30]、端末の設定へ案内する。
+- **自動で始める条件**: アイコンから開いたときだけ。画面の回転、裏で終了したあとの復元、通知のタップでは始めない。設定画面が前面に残っているときは、入力中のキーを消さないように設定画面へ戻す。
+- **録音を続ける仕組み**: `microphone` 型のフォアグラウンドサービスに、時間の制限はない（制限があるのは `dataSync`、`mediaProcessing`、`shortService`）[S31]。画面を消したときにCPUが止まらないよう、録音中だけウェイクロックを持つ。
+- **マイクの取り合い**: ほかのアプリや通話がマイクを使うと、エラーにならず無音が届く [S32]。`AudioRecordingCallback` で検知し、録音画面に知らせを出す。
 - **端末の設定**（コミュニティ情報）:
   - Galaxy: 「スリープ状態にするアプリ」から外す [S21]。
   - Xiaomi: 自動起動を許可し、バッテリーセーバーを「制限なし」にする [S22]。
@@ -418,6 +430,8 @@ sequenceDiagram
 | 3. 整形 | 整形済みの文 | 未整形の文をコピーし、後で再整形する |
 | 4. コピー | コピー済みの印 | 次に画面を開いたとき、または通知のタップでコピーする |
 
+- 置き場所は `no_backup/sessions/<開始時刻のエポックミリ秒>/audio.pcm`。ヘッダーのない16kHz、16bit、モノラルのPCM。途中で切れても、そこまでをそのまま読める。文字起こしと整形の結果も、同じフォルダに足す。
+- 残す量（Q6）の整理は、録音を終えるたびに行う。音声が空のセッションも、このとき消す。
 - 音声の大きさは1分で約1.9MB（16kHz、16bit、モノラルからの計算）。20件残しても数十MB。
 - 送るデータ量は1分で約2.6MB（base64にするため。計算値）。
 
@@ -554,7 +568,7 @@ devboxで開発する。GUIのあるPCとAndroid Studioは使わない。
 
 ## 13. 出典
 
-参照日は2026-12-15〜18。ai.google.dev のページは aistudio.google.com/docs/... へ転送された。
+参照日は2026-12-15〜19。S7、S8、S29〜S32は、原文（URLの末尾に `.md` を付けたもの）で確かめた。ai.google.dev のページは aistudio.google.com/docs/... へ転送された。
 
 | # | ページ | URL |
 | --- | --- | --- |
@@ -586,3 +600,7 @@ devboxで開発する。GUIのあるPCとAndroid Studioは使わない。
 | S26 | OpenRouter: モデル一覧のAPI | https://openrouter.ai/api/v1/models |
 | S27 | OpenRouter: Errors and Debugging | https://openrouter.ai/docs/api/reference/errors-and-debugging |
 | S28 | Android: Auto Backup | https://developer.android.com/identity/data/autobackup |
+| S29 | Android: Notification runtime permission | https://developer.android.com/develop/ui/views/notifications/notification-permission |
+| S30 | Android: Request runtime permissions | https://developer.android.com/training/permissions/requesting |
+| S31 | Android: Foreground service timeouts | https://developer.android.com/develop/background-work/services/fgs/timeout |
+| S32 | Android: Sharing audio input | https://developer.android.com/media/platform/sharing-audio-input |

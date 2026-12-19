@@ -3,6 +3,37 @@
     <string name="app_name" translatable="false">Spoken</string>
     <string name="process_text_label" translatable="false">Spoken: Polish</string>
 
+    <!-- 録音画面 -->
+    <string name="recording_starting">録音を始めています…</string>
+    <string name="recording_active">録音中</string>
+    <string name="recording_continues">画面を消しても、ほかのアプリに移っても、止めるまで録音を続けます。</string>
+    <string name="recording_silenced">今、音が入っていません。通話やほかのアプリがマイクを使っているか、端末の設定でマイクが切られています。録音は続けています。</string>
+    <string name="recording_start">録音を始める</string>
+    <string name="recording_stop">停止</string>
+    <string name="recording_stopping">保存しています…</string>
+    <string name="recording_saved">録音を保存しました。</string>
+    <string name="open_settings">設定</string>
+    <string name="open_app_settings">アプリの設定を開く</string>
+    <string name="microphone_needed">録音するには、マイクの許可が要ります。</string>
+    <string name="microphone_request">マイクを許可する</string>
+    <string name="microphone_denied">マイクが許可されていないので、録音できません。「アプリの設定を開く」→「権限」→「マイク」で許可してから、この画面に戻ってください。</string>
+    <string name="notifications_denied">通知が許可されていないので、通知から録音を止められません。止めるときは、この画面に戻ってください。</string>
+    <string name="open_notification_settings">通知の設定を開く</string>
+    <string name="sessions_title">保存した録音</string>
+    <string name="sessions_help">端末の中にだけ保存します。最新の20件と7日以内の録音を残し、それより古いものは自動で消します。</string>
+    <string name="session_play">再生</string>
+    <string name="session_stop">止める</string>
+    <string name="session_play_failed">再生できませんでした。</string>
+    <string name="error_recording_microphone">マイクを使えませんでした。ほかのアプリがマイクを使っていないか確かめて、もう一度始めてください。</string>
+    <string name="error_recording_storage">音声を保存できませんでした。端末の空き容量を確かめて、もう一度始めてください。</string>
+    <string name="error_recording_partial">止まる前までの音声は残っています。</string>
+
+    <!-- 録音の通知 -->
+    <string name="notification_channel">録音</string>
+    <string name="notification_recording">録音中</string>
+    <string name="notification_recording_text">「停止」を押すまで続きます。</string>
+    <string name="notification_failed">録音が止まりました</string>
+
     <!-- 設定画面 -->
     <string name="settings_title">設定</string>
     <string name="section_openrouter_key">OpenRouter の API キー</string>
